@@ -1,4 +1,9 @@
+![OpsMonitor — portfolio cover](docs/cover.jpg)
+
 # OpsMonitor — operational intelligence and data quality
+
+**[Open the interactive live demo](https://dudxzz-25.github.io/operational-monitoring-demo/)** · [View screenshots](#screenshots) · No installation required
+
 
 A portfolio demonstration for monitoring ingestion volume, daily source coverage, exceptions and operational trends across fictional business domains. HTML/CSS/JavaScript dashboard and a dependency-free Python/SQLite ETL fixture generator.
 
@@ -42,3 +47,22 @@ A snapshot is one fictional day/source pair. Received = accepted + rejected; acc
 ## Validation
 
 The generator checks uniqueness, reconciliation and non-negative quantities and confirms 240 snapshots. Run `node test.cjs` for deterministic fixture, reconciliation, filters, exception search, comparison coverage and empty-result assertions using a lightweight DOM test harness. Manual browser validation is recommended before production use.
+
+
+## Screenshots
+
+Captured from the running GitHub Pages application. All displayed data is generated for demonstration purposes.
+
+### Operational intelligence overview
+
+![OpsMonitor dashboard showing ingestion, acceptance, and source health](docs/screenshots/overview.jpg)
+
+### Data quality and audit
+
+![Exception queue and data quality review status](docs/screenshots/audit.jpg)
+
+### Business domain comparison
+
+![Business domain comparison with current and preceding equal-length interval](docs/screenshots/domains.jpg)
+
+Browser validation: the initial 15-day window rendered 120 synthetic source snapshots; the audit queue displayed 31 exceptions. Domain comparison rendered current and prior periods. All figures are synthetic.
