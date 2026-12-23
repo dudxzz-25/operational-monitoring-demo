@@ -1,68 +1,28 @@
-![OpsMonitor — portfolio cover](docs/cover.jpg)
+# Operational Monitoring — executive and operational intelligence
 
-# OpsMonitor — operational intelligence and data quality
+[Open interactive demo](https://dudxzz-25.github.io/operational-monitoring-demo/)
 
-**[Open the interactive live demo](https://dudxzz-25.github.io/operational-monitoring-demo/)** · [View screenshots](#screenshots) · No installation required
+A public portfolio edition of the original Portuguese monitoring dashboard, retaining its dark navy interface, luminous cyan and gold outlines, retractable sidebar, executive KPI tiles, grouped operational sections and analytical views. All records and values are independently generated for demonstration.
 
+## Features
 
-A portfolio demonstration for monitoring ingestion volume, daily source coverage, exceptions and operational trends across fictional business domains. HTML/CSS/JavaScript dashboard and a dependency-free Python/SQLite ETL fixture generator.
+- Executive overview with configurable sector visibility and screenshot/print mode.
+- Cadastro e fiscal, Compras e recebimento, Comercial e expedição, Andamento de pedidos, Financeiro, Explorar dados and Auditoria e critérios pages.
+- Snapshot and period selection, operational charts and historical comparisons.
+- Interactive KPI drill-down, source explorer, field search, sorting, pagination, related records and CSV export.
 
-**100% synthetic data.** This is an independently implemented demonstration. It does not contain actual business records, an employer's code, production system identifiers, network paths, credentials or real ERP queries.
+## Architecture
 
-## Quick start
+`index.html` — original visual structure with neutral identification  
+`styles.css` — original layout, responsive styles and palette  
+`app.js` — dashboard navigation, rendering and interactions  
+`demo-data.js` — local synthetic snapshots, records and browser-only endpoints  
+`test.cjs` — synthetic data checks
 
-Download or clone the repository and open `index.html` in a modern browser. The checked-in `demo-data.js` fixture enables an offline demo.
+Open `index.html` or start `python -m http.server 8000` and visit http://localhost:8000. No external dependencies or services are required.
 
-Rebuild the exact fixture locally using Python 3:
+## Data and limitations
 
-```bash
-python generate_demo.py
-python -m http.server 8000
-```
+The demonstration uses 60 fictional daily snapshots, generic identifiers and synthetic BRL values. No internal source data, production connection, ERP-specific query, credentials or operational validation is exposed. Metric counts and illustrative criteria are intended to demonstrate the interface and its interactions. Refresh reloads the fixed demo snapshot, not live operational data; cross-indicator figures do not model a real organization.
 
-Open http://localhost:8000. The generator creates a local `demo.sqlite` database (ignored by Git) and refreshes the synthetic fixture. No packages or network access are needed.
-
-## What it demonstrates
-
-- 240 reproducible daily snapshots: 30 days × 8 fictional data sources across four domains.
-- Overview KPIs, daily ingestion, latest source health and domain breakdown.
-- Date/domain/source filters, dependent source selector and comparable previous interval.
-- Data-quality exception queue, search, audit criteria and filtered CSV exports.
-- Explicit distinction between unavailable comparison data and zero volume.
-- SQLite composite primary key, non-negative count constraints, reconciliation checks and idempotent upserts.
-
-## Data flow
-
-`generate_demo.py` (seeded fictional records) → validation → local SQLite → deterministic query → `demo-data.js` → `app.js` KPI aggregation and browser UI.
-
-A snapshot is one fictional day/source pair. Received = accepted + rejected; acceptance rate = accepted ÷ received (undefined for zero received). An exception is a source-day with a reject rate greater than 5% or runtime greater than 120 seconds. All thresholds are fictional. There are no external feeds: the dashboard is a fixed demonstration of historical batch snapshots, not live monitoring.
-
-## Repository layout
-
-- `index.html`, `styles.css`, `app.js`: responsive analytical interface.
-- `generate_demo.py`: fixture generator, SQLite schema, validation and export.
-- `demo-data.js`: generated synthetic data only.
-- `.gitignore`: prevents committing local databases and environment files.
-
-## Validation
-
-The generator checks uniqueness, reconciliation and non-negative quantities and confirms 240 snapshots. Run `node test.cjs` for deterministic fixture, reconciliation, filters, exception search, comparison coverage and empty-result assertions using a lightweight DOM test harness. Manual browser validation is recommended before production use.
-
-
-## Screenshots
-
-Captured from the running GitHub Pages application. All displayed data is generated for demonstration purposes.
-
-### Operational intelligence overview
-
-![OpsMonitor dashboard showing ingestion, acceptance, and source health](docs/screenshots/overview.jpg)
-
-### Data quality and audit
-
-![Exception queue and data quality review status](docs/screenshots/audit.jpg)
-
-### Business domain comparison
-
-![Business domain comparison with current and preceding equal-length interval](docs/screenshots/domains.jpg)
-
-Browser validation: the initial 15-day window rendered 120 synthetic source snapshots; the audit queue displayed 31 exceptions. Domain comparison rendered current and prior periods. All figures are synthetic.
+Run `node test.cjs` to check synthetic snapshots, detail pagination, and period aggregation.

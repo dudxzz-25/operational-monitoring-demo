@@ -1,9 +1,179 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>OpsMonitor | Operational Intelligence</title><link rel="stylesheet" href="styles.css"><script defer src="demo-data.js"></script><script defer src="app.js"></script></head>
-<body><div class="shell"><aside><div class="brand"><span class="mark">◉</span> OpsMonitor</div><div><p class="aside-title">Workspace</p><nav aria-label="Dashboard views"><button class="active" data-view="overview">Overview</button><button data-view="domains">Business domains</button><button data-view="audit">Quality & audit</button><button data-view="explorer">Data explorer</button></nav></div><footer>Portfolio edition<br>Offline synthetic snapshots<br>Python / SQLite / JavaScript</footer></aside>
-<main><header><div><h1 id="title">Operational intelligence</h1><p id="subtitle">Daily source coverage, ingestion volume and data quality.</p></div><span class="synthetic">Synthetic data only</span></header>
-<section class="filters" aria-label="Filters"><label>From<input type="date" id="from"></label><label>To<input type="date" id="to"></label><label>Business domain<select id="domain"><option value="">All domains</option></select></label><label>Source<select id="source"><option value="">All sources</option></select></label><button id="reset">Reset</button><button id="print">Print</button></section>
-<div class="callout" id="scope" role="status"></div>
-<section class="view" id="overview"><div class="metrics" id="metrics"></div><div class="grid"><article class="panel"><h2>Daily ingestion volume</h2><p>Accepted and rejected records across matching sources.</p><div class="chart" id="trend" aria-label="Daily ingestion chart"></div><div class="legend"><b>Received</b><b>Accepted</b><b>Rejected</b></div></article><article class="panel"><h2>Volume by domain</h2><p>Distribution of received records.</p><div class="rows" id="domain-bars"></div></article></div><article class="panel"><div class="panel-head"><div><h2>Source health</h2><p>Latest available matching snapshot per source.</p></div><button id="audit-link">View audit</button></div><div class="table-wrap" id="health"></div></article></section>
-<section class="view" id="domains" hidden><article class="panel"><h2>Business domain comparison</h2><p>Selected interval and immediately preceding equal-length interval. Missing historical data is not treated as zero.</p><div class="table-wrap" id="compare" style="margin-top:15px"></div></article></section>
-<section class="view" id="audit" hidden><div class="callout">Alert if reject rate exceeds 5% (only if received &gt; 0) or runtime exceeds 120 seconds. These thresholds are fictional demonstration criteria.</div><article class="panel"><div class="panel-head"><div><h2>Exception queue</h2><p id="audit-count"></p></div><button id="export-audit" class="primary">Export exceptions</button></div><div class="table-wrap" id="exceptions"></div></article><article class="panel"><h2>Quality rules</h2><div class="rows"><div>Unique key: snapshot date + source ID.</div><div>Reconciliation: received = accepted + rejected.</div><div>Non-negative values and runtime.</div><div>Coverage: one daily snapshot per expected source.</div></div><p>ETL fixture is validated and persisted to SQLite before being exported for the browser.</p></article></section>
-<section class="view" id="explorer" hidden><article class="panel"><div class="panel-head"><div><h2>Explore source snapshots</h2><p id="explorer-count"></p></div><button class="primary" id="export">Export CSV</button></div><div class="filters"><label>Search source or domain<input id="search" placeholder="Dispatch, Finance, OP01"></label><label>Quality<select id="quality"><option value="">All snapshots</option><option value="alert">Exceptions only</option><option value="ok">Healthy only</option></select></label></div><div class="table-wrap" id="data-table"></div></article></section></main></div></body></html>
+<!doctype html>
+<html lang="pt-BR">
+    <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <title>Monitoramento Operacional | Demo</title>
+        <link rel="stylesheet" href="./styles.css">
+        <script defer src="./demo-data.js"></script>
+        <script defer src="./app.js"></script>
+    </head>
+    <body>
+        <!-- Menu lateral — somente versão completa -->
+        <aside id="sidebar">
+            <div class="brand">
+                <span class="mark">O</span>
+                <div>
+                    <strong>OPERAÇÃO DEMO</strong>
+                    <small>Inteligência operacional</small>
+                </div>
+            </div>
+            <button id="sidebar-toggle" class="sidebar-toggle" type="button" aria-expanded="true" aria-controls="nav" aria-label="Recolher menu lateral" title="Recolher menu lateral"><span class="sidebar-toggle-icon" aria-hidden="true">«</span></button>
+            <div class="nav-caption">MONITORAMENTO</div>
+            <nav id="nav" aria-label="Monitoramento"></nav>
+            <div class="sidefoot"><span class="dot"></span> Base sintética · somente leitura<br><small>Monitoramento Operacional / Demo</small></div>
+        </aside>
+        <main class="executive-view">
+            <header>
+                <div>
+                    <div class="eyebrow">OPERAÇÃO / DEMO</div>
+                    <h1 id="heading">Visão geral</h1>
+                    <p id="subtitle">Acompanhamento das movimentações e pendências</p>
+                </div>
+                <div class="header-actions">
+                    <button id="capture-options" class="secondary" type="button" aria-expanded="false" aria-controls="capture-settings" hidden>Configurar painel</button>
+                    <button id="capture-mode" class="secondary" type="button" aria-pressed="false">Modo print</button>
+                    <button id="refresh" class="secondary">↻ Recarregar painel</button>
+                </div>
+            </header>
+            <section class="toolbar">
+                <label>Data de referência<select id="day"></select></label>
+                <label class="lot">Fotografia dos dados<select id="lot"></select></label>
+                <label class="live"><input id="live" type="checkbox" checked> Acompanhar lote demo</label>
+                <button id="period-toggle" class="secondary" type="button" aria-expanded="false" aria-controls="periodo-geral">Período</button>
+                <div class="stamp">
+                    <span id="connection" class="status">Conectando...</span>
+                    <small id="timestamp">—</small>
+                    <small id="freshness">—</small>
+                </div>
+            </section>
+            <!-- Aviso de contexto da fotografia -->
+            <div id="notice" class="notice" role="status">Carregando base local...</div>
+            <!-- Filtro de intervalo da visão geral -->
+            <section id="periodo-geral" class="panel periodo-geral" hidden>
+                <label>Início do período<input type="date" id="periodo-inicio"></label>
+                <label>Fim do período<input type="date" id="periodo-fim"></label>
+                <button class="secondary" id="aplicar-periodo">Aplicar período</button>
+                <button class="secondary" id="limpar-periodo">Somente a data</button>
+                <small id="periodo-nota">Movimentações por data; posições permanecem vinculadas à fotografia.</small>
+            </section>
+            <!-- Seleções visuais independentes para visão geral e print; não são permissões. -->
+            <section id="capture-settings" class="panel" hidden aria-label="Configurar modo print">
+                <div class="capture-settings-head">
+                    <strong id="capture-settings-title">Escolha os blocos da visão geral</strong>
+                    <div class="capture-presets">
+                        <button type="button" class="secondary" id="capture-operational">Sem financeiro</button>
+                        <button type="button" class="secondary" id="capture-all">Todos os cartões</button>
+                    </div>
+                </div>
+                <div id="capture-choices"></div>
+                <div id="section-collapse-actions" class="capture-presets">
+                    <button type="button" class="secondary" id="expand-sections">Expandir setores</button>
+                    <button type="button" class="secondary" id="collapse-sections">Recolher setores</button>
+                </div>
+                <div class="chart-settings">
+                    <strong>Gráficos de análise operacional</strong>
+                    <div id="chart-choices"></div>
+                    <small id="chart-settings-note"></small>
+                </div>
+                <label id="overview-trend-choice" class="capture-choice">
+                    <input type="checkbox" id="overview-trend-toggle" checked> Histórico / comparativos
+                </label>
+                <small>Ocultação somente visual. Não altera permissões nem impede acesso aos dados.</small>
+                <button type="button" class="secondary" id="capture-done">Concluir seleção</button>
+            </section>
+            <div id="capture-context" hidden></div>
+            <!-- Indicadores principais e fluxo de pedidos -->
+            <section id="overview"></section>
+            <!-- Blocos operacionais — acima dos gráficos -->
+            <section id="secondary-overview"></section>
+            <!-- Histórico e comparativos -->
+            <section id="operational-analysis" class="panel" hidden>
+                <button type="button" id="operational-toggle" class="operational-head" aria-expanded="true" aria-controls="operational-grid">
+                    <span><span class="eyebrow">POSIÇÃO OPERACIONAL</span><strong>Análise operacional</strong></span>
+                    <span class="collapse-indicator" aria-hidden="true">−</span>
+                </button>
+                <div id="operational-grid" class="operational-grid"></div>
+            </section>
+            <section id="trend" class="panel" hidden>
+                <div class="panel-title">
+                    <div>
+                        <div class="eyebrow">HISTÓRICO / COMPARATIVOS</div>
+                        <h2>Evolução dos indicadores</h2>
+                    </div>
+                </div>
+                <div class="trend-controls">
+                    <label>Indicador<select id="trend-ind"></select></label>
+                    <label>
+                        Comparar com (opcional)
+                        <select id="trend-second">
+                            <option value="">Sem segunda série</option>
+                        </select>
+                    </label>
+                    <label>
+                        Medida
+                        <select id="trend-metric">
+                            <option value="QUANTIDADE">Quantidade</option>
+                            <option value="VALOR_RS">Valor em R$</option>
+                        </select>
+                    </label>
+                    <label>
+                        Comparação
+                        <select id="trend-period">
+                            <option value="1">1 dia (hoje × anterior)</option>
+                            <option value="7" selected>Últimos 7 dias</option>
+                            <option value="30">Últimos 30 dias</option>
+                            <option value="custom">Personalizado</option>
+                        </select>
+                    </label>
+                    <label>
+                        Histórico
+                        <select id="trend-mode">
+                            <option value="eventos">Somente fotografias e eventos encontrados</option>
+                            <option value="localizados" selected>Incluir dias sem registro localizado</option>
+                        </select>
+                    </label>
+                    <label id="custom-wrap" hidden>Data inicial<input type="date" id="trend-start"></label>
+                    <label id="custom-end-wrap" hidden>Data final<input type="date" id="trend-end"></label>
+                </div>
+                <div id="trend-summary" class="trend-summary"></div>
+                <div id="trend-chart" role="img" aria-label="Gráfico histórico do indicador"></div>
+                <div id="trend-note" class="trend-note"></div>
+            </section>
+            <!-- Tabela de detalhamento, filtros e exportação -->
+            <section id="detail" hidden>
+                <div class="panel">
+                    <div class="detail-head">
+                        <div>
+                            <div class="eyebrow" id="detail-kicker">REGISTROS</div>
+                            <h2 id="detail-title"></h2>
+                            <p id="detail-meta"></p>
+                        </div>
+                        <button id="close-detail" class="secondary">Fechar ×</button>
+                    </div>
+                    <div class="table-tools">
+                        <label class="field-filter" id="field-filter" hidden>
+                            Pesquisar em
+                            <select id="search-field">
+                                <option value="">Todas as colunas</option>
+                            </select>
+                        </label>
+                        <input id="search" type="search" placeholder="Pesquisar nos registros" aria-label="Pesquisar registros">
+                        <button id="export" class="secondary">Exportar CSV</button>
+                    </div>
+                    <div id="detail-warning"></div>
+                    <div class="table-wrap">
+                        <table id="records"></table>
+                    </div>
+                    <div class="pagination">
+                        <button id="prev" class="secondary">Anterior</button>
+                        <span id="pages"></span>
+                        <button id="next" class="secondary">Próxima</button>
+                    </div>
+                    <div id="row-info" hidden></div>
+                </div>
+            </section>
+            <footer>Dados fictícios • Sem conexão com sistemas internos. <span>Indicadores não devem ser somados entre unidades ou etapas diferentes.</span></footer>
+        </main>
+    </body>
+</html>
