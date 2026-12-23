@@ -14,9 +14,9 @@ A public portfolio edition of the original Portuguese monitoring dashboard, reta
 ## Architecture
 
 `index.html` — original visual structure with neutral identification  
-`styles.css` — original layout, responsive styles and palette  
-`app.js` — dashboard navigation, rendering and interactions  
-`demo-data.js` — local synthetic snapshots, records and browser-only endpoints  
+`ui-original.css` — original layout, responsive styles and palette  
+`ui-original.js` — dashboard navigation, rendering and interactions  
+`data-original.js` — local synthetic snapshots, records and browser-only endpoints  
 `test.cjs` — synthetic data checks
 
 Open `index.html` or start `python -m http.server 8000` and visit http://localhost:8000. No external dependencies or services are required.

@@ -1,6 +1,6 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
 const ctx=vm.createContext({Date,Math,Intl});
-vm.runInContext(fs.readFileSync(__dirname+'/demo-data.js','utf8'),ctx);
+vm.runInContext(fs.readFileSync(__dirname+'/data-original.js','utf8'),ctx);
 const labels=Object.fromEntries(Array.from({length:71},(_,i)=>[i+1,'Indicador '+(i+1)]));
 const names={indicadores:'Indicadores',produtos:'Produtos',pedidos_venda:'Pedidos'};
 const req=(path,p={})=>vm.runInContext('monitorDemo.request('+JSON.stringify(path)+','+JSON.stringify(p)+','+JSON.stringify(labels)+','+JSON.stringify(names)+')',ctx);
