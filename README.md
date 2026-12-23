@@ -2,6 +2,16 @@
 
 [Open interactive demo](https://dudxzz-25.github.io/operational-monitoring-demo/)
 
+![Operational monitoring dashboard](docs/cover.jpg)
+
+## Screenshots
+
+### Order progress
+![Order progress](docs/screenshots/orders.jpg)
+
+### Data explorer
+![Data explorer](docs/screenshots/explorer.jpg)
+
 A public portfolio edition of the original Portuguese monitoring dashboard, retaining its dark navy interface, luminous cyan and gold outlines, retractable sidebar, executive KPI tiles, grouped operational sections and analytical views. All records and values are independently generated for demonstration.
 
 ## Features
